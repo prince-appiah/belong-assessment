@@ -1,35 +1,23 @@
 // Player modal - Full-screen audio player (Expo Router modal)
-import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity,
-  SafeAreaView,
-  Alert
-} from 'react-native';
-import { GlassCard, GlassButton } from '../../components/ui/GlassCard';
-import { useMusicPlayer } from '../../hooks/useMusicPlayer';
-import { THEME } from '../../constants/theme';
+import React, { useState } from "react";
+import { Alert, LayoutChangeEvent, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { GlassButton, GlassCard } from "../../components/ui/GlassCard";
+import { THEME } from "../../constants/theme";
+import { useMusicPlayer } from "../../hooks/useMusicPlayer";
+import { usePointsCounter } from "../../hooks/usePointsCounter";
 
 export default function PlayerModal() {
-  const { 
-    currentTrack, 
-    isPlaying, 
-    currentPosition, 
-    duration, 
-    play, 
-    pause, 
-    resume, 
-    seekTo,
-    loading,
-    error 
-  } = useMusicPlayer();
+  usePointsCounter(); // Hook to track progress and award points
+  const { currentTrack, isPlaying, currentPosition, duration, pause, resume, seekTo, loading, error } =
+    useMusicPlayer();
+
+  const [progressBarWidth, setProgressBarWidth] = useState(0);
 
   const formatTime = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
-    return `${minutes}:${secs.toString().padStart(2, '0')}`;
+    return `${minutes}:${secs.toString().padStart(2, "0")}`;
   };
 
   const getProgress = (): number => {
@@ -54,8 +42,13 @@ export default function PlayerModal() {
     }
   };
 
+  const onLayout = (event: LayoutChangeEvent) => {
+    const { width } = event.nativeEvent.layout;
+    setProgressBarWidth(width);
+  };
+
   if (error) {
-    Alert.alert('Playback Error', error);
+    Alert.alert("Playback Error", error);
   }
 
   if (!currentTrack) {
@@ -63,9 +56,7 @@ export default function PlayerModal() {
       <SafeAreaView style={styles.container}>
         <GlassCard style={styles.noTrackCard}>
           <Text style={styles.noTrackText}>No track selected</Text>
-          <Text style={styles.noTrackSubtext}>
-            Go back and select a challenge to start playing music
-          </Text>
+          <Text style={styles.noTrackSubtext}>Go back and select a challenge to start playing music</Text>
         </GlassCard>
       </SafeAreaView>
     );
@@ -79,7 +70,7 @@ export default function PlayerModal() {
           <Text style={styles.trackTitle}>{currentTrack.title}</Text>
           <Text style={styles.trackArtist}>{currentTrack.artist}</Text>
           <Text style={styles.trackDescription}>{currentTrack.description}</Text>
-          
+
           <View style={styles.pointsContainer}>
             <Text style={styles.pointsLabel}>Challenge Points</Text>
             <Text style={styles.pointsValue}>{currentTrack.points}</Text>
@@ -89,26 +80,24 @@ export default function PlayerModal() {
         {/* Progress Section */}
         <GlassCard style={styles.progressCard}>
           <Text style={styles.progressLabel}>Listening Progress</Text>
-          
+
           {/* Progress Bar */}
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.progressTrack}
             onPress={(event) => {
-              const { locationX, width } = event.nativeEvent as any;
-              const percentage = (locationX / width) * 100;
-              handleSeek(percentage);
+              if (progressBarWidth > 0) {
+                const { locationX } = event.nativeEvent;
+                const percentage = (locationX / progressBarWidth) * 100;
+                handleSeek(percentage);
+              }
             }}
+            onLayout={onLayout}
+            activeOpacity={0.8}
           >
             <View style={styles.progressBackground}>
-              <View 
-                style={[
-                  styles.progressFill,
-                  { width: `${getProgress()}%` }
-                ]} 
-              />
+              <View style={[styles.progressFill, { width: `${getProgress()}%` }]} />
             </View>
           </TouchableOpacity>
-
           {/* Time Display */}
           <View style={styles.timeContainer}>
             <Text style={styles.timeText}>{formatTime(currentPosition)}</Text>
@@ -116,9 +105,7 @@ export default function PlayerModal() {
           </View>
 
           {/* Progress Percentage */}
-          <Text style={styles.progressPercentage}>
-            {Math.round(getProgress())}% Complete
-          </Text>
+          <Text style={styles.progressPercentage}>{Math.round(getProgress())}% Complete</Text>
         </GlassCard>
 
         {/* Controls */}
@@ -130,7 +117,7 @@ export default function PlayerModal() {
               variant="secondary"
               style={styles.controlButton}
             />
-            
+
             <GlassButton
               title={loading ? "..." : isPlaying ? "⏸️ Pause" : "▶️ Play"}
               onPress={handlePlayPause}
@@ -138,7 +125,7 @@ export default function PlayerModal() {
               style={styles.mainControlButton}
               loading={loading}
             />
-            
+
             <GlassButton
               title="⏩ +10s"
               onPress={() => handleSeek(Math.min(100, getProgress() + (10 / duration) * 100))}
@@ -147,24 +134,22 @@ export default function PlayerModal() {
             />
           </View>
 
-          {error && (
-            <Text style={styles.errorText}>{error}</Text>
-          )}
+          {error && <Text style={styles.errorText}>{error}</Text>}
         </GlassCard>
 
         {/* Challenge Progress */}
         <GlassCard style={styles.challengeCard}>
           <Text style={styles.challengeLabel}>Challenge Status</Text>
           <View style={styles.challengeInfo}>
-            <Text style={[
-              styles.challengeStatus,
-              { color: currentTrack.completed ? THEME.colors.secondary : THEME.colors.accent }
-            ]}>
-              {currentTrack.completed ? '✅ Completed' : '🎧 In Progress'}
+            <Text
+              style={[
+                styles.challengeStatus,
+                { color: currentTrack.completed ? THEME.colors.secondary : THEME.colors.accent },
+              ]}
+            >
+              {currentTrack.completed ? "✅ Completed" : "🎧 In Progress"}
             </Text>
-            <Text style={styles.challengeProgress}>
-              {Math.round(currentTrack.progress)}% of challenge complete
-            </Text>
+            <Text style={styles.challengeProgress}>{Math.round(currentTrack.progress)}% of challenge complete</Text>
           </View>
         </GlassCard>
       </View>
@@ -180,31 +165,31 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     padding: THEME.spacing.lg,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
   },
   noTrackCard: {
     margin: THEME.spacing.xl,
-    alignItems: 'center',
+    alignItems: "center",
   },
   noTrackText: {
     fontSize: THEME.fonts.sizes.xl,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: THEME.colors.text.primary,
     marginBottom: THEME.spacing.sm,
   },
   noTrackSubtext: {
     fontSize: THEME.fonts.sizes.md,
     color: THEME.colors.text.secondary,
-    textAlign: 'center',
+    textAlign: "center",
   },
   trackInfoCard: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   trackTitle: {
     fontSize: THEME.fonts.sizes.xxl,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: THEME.colors.text.primary,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: THEME.spacing.xs,
   },
   trackArtist: {
@@ -215,11 +200,11 @@ const styles = StyleSheet.create({
   trackDescription: {
     fontSize: THEME.fonts.sizes.sm,
     color: THEME.colors.text.tertiary,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: THEME.spacing.lg,
   },
   pointsContainer: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   pointsLabel: {
     fontSize: THEME.fonts.sizes.sm,
@@ -227,7 +212,7 @@ const styles = StyleSheet.create({
   },
   pointsValue: {
     fontSize: THEME.fonts.sizes.xl,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: THEME.colors.accent,
   },
   progressCard: {
@@ -235,9 +220,9 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     fontSize: THEME.fonts.sizes.md,
-    fontWeight: '600',
+    fontWeight: "600",
     color: THEME.colors.text.primary,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: THEME.spacing.md,
   },
   progressTrack: {
@@ -245,18 +230,18 @@ const styles = StyleSheet.create({
   },
   progressBackground: {
     height: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
     borderRadius: 4,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   progressFill: {
-    height: '100%',
+    height: "100%",
     backgroundColor: THEME.colors.accent,
     borderRadius: 4,
   },
   timeContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginBottom: THEME.spacing.sm,
   },
   timeText: {
@@ -265,17 +250,17 @@ const styles = StyleSheet.create({
   },
   progressPercentage: {
     fontSize: THEME.fonts.sizes.lg,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: THEME.colors.accent,
-    textAlign: 'center',
+    textAlign: "center",
   },
   controlsCard: {
     // Card styling handled by GlassCard
   },
   controlsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   controlButton: {
     flex: 0.25,
@@ -286,9 +271,9 @@ const styles = StyleSheet.create({
     marginHorizontal: THEME.spacing.xs,
   },
   errorText: {
-    color: '#FF6B6B',
+    color: "#FF6B6B",
     fontSize: THEME.fonts.sizes.sm,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: THEME.spacing.md,
   },
   challengeCard: {
@@ -296,17 +281,17 @@ const styles = StyleSheet.create({
   },
   challengeLabel: {
     fontSize: THEME.fonts.sizes.md,
-    fontWeight: '600',
+    fontWeight: "600",
     color: THEME.colors.text.primary,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: THEME.spacing.md,
   },
   challengeInfo: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   challengeStatus: {
     fontSize: THEME.fonts.sizes.lg,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: THEME.spacing.xs,
   },
   challengeProgress: {

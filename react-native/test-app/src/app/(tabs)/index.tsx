@@ -1,26 +1,43 @@
 // Home screen - Challenge list (Expo Router)
-import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
-import { router } from 'expo-router';
-import { ChallengeCard } from '../../components/challenge/ChallengeCard';
-import { useMusicPlayer } from '../../hooks/useMusicPlayer';
-import { useMusicStore, selectChallenges, selectCurrentTrack, selectIsPlaying } from '../../stores/musicStore';
-import { THEME } from '../../constants/theme';
-import type { MusicChallenge } from '../../types';
+import { router } from "expo-router";
+import React from "react";
+import { FlatList, StyleSheet, Text } from "react-native";
+import TrackPlayer from "react-native-track-player";
+import { ChallengeCard } from "../../components/challenge/ChallengeCard";
+import { Header } from "../../components/ui/Header";
+import { THEME } from "../../constants/theme";
+import { useMusicPlayer } from "../../hooks/useMusicPlayer";
+import { selectChallenges, selectCurrentTrack, selectIsPlaying, useMusicStore } from "../../stores/musicStore";
+import type { MusicChallenge } from "../../types";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function HomeScreen() {
   const challenges = useMusicStore(selectChallenges);
   const currentTrack = useMusicStore(selectCurrentTrack);
   const isPlaying = useMusicStore(selectIsPlaying);
-  const { play } = useMusicPlayer();
+  const setCurrentTrack = useMusicStore((state) => state.setCurrentTrack);
+  const { play, resume } = useMusicPlayer();
 
   const handlePlayChallenge = async (challenge: MusicChallenge) => {
     try {
-      await play(challenge);
-      // Navigate to player modal after starting playback
-      router.push('/(modals)/player');
+      if (challenge.completed) {
+        // If completed, stop current playback and set the track for viewing
+        await TrackPlayer.reset();
+        setCurrentTrack(challenge);
+      } else if (currentTrack?.id === challenge.id) {
+        // If it's the same track, just open the modal
+        // If it's paused, resume playback
+        if (!isPlaying) {
+          await resume();
+        }
+      } else {
+        // If it's a new track, play it
+        await play(challenge);
+      }
+      // Navigate to player modal
+      router.push("/(modals)/player");
     } catch (error) {
-      console.error('Failed to play challenge:', error);
+      console.error("Failed to play challenge:", error);
     }
   };
 
@@ -34,19 +51,21 @@ export default function HomeScreen() {
   );
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>Music Challenges</Text>
-      <Text style={styles.subtitle}>
-        Complete listening challenges to earn points and unlock achievements
-      </Text>
+    <SafeAreaView style={styles.container}>
       <FlatList
         data={challenges}
         renderItem={renderChallenge}
         keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <>
+            <Header title="Music Challenges" />
+            <Text style={styles.subtitle}>Complete listening challenges to earn points and unlock achievements</Text>
+          </>
+        }
         contentContainerStyle={styles.listContainer}
         showsVerticalScrollIndicator={false}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -55,19 +74,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: THEME.colors.background,
     paddingHorizontal: THEME.spacing.md,
-    paddingTop: THEME.spacing.lg,
-  },
-  header: {
-    fontSize: THEME.fonts.sizes.xxl,
-    fontWeight: 'bold',
-    color: THEME.colors.text.primary,
-    marginBottom: THEME.spacing.sm,
-    textAlign: 'center',
   },
   subtitle: {
     fontSize: THEME.fonts.sizes.sm,
     color: THEME.colors.text.secondary,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: THEME.spacing.lg,
   },
   listContainer: {

@@ -15,9 +15,9 @@ export const THEME = {
     border: 'rgba(255, 255, 255, 0.2)',
   },
   fonts: {
-    regular: 'System',
-    medium: 'System', 
-    bold: 'System',
+    regular: 'Inter-Regular',
+    medium: 'Inter-SemiBold', 
+    bold: 'Inter-Bold',
     sizes: {
       xs: 12,
       sm: 14,

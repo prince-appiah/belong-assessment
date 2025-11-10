@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useMusicStore } from './musicStore';
 
 interface UserStore {
   // State
@@ -12,6 +13,7 @@ interface UserStore {
   addPoints: (points: number) => void;
   completeChallenge: (challengeId: string) => void;
   resetProgress: () => void;
+  syncPoints: () => void;
 }
 
 export const useUserStore = create<UserStore>()(
@@ -41,6 +43,16 @@ export const useUserStore = create<UserStore>()(
           totalPoints: 0,
           completedChallenges: [],
         });
+      },
+
+      syncPoints: () => {
+        const { challenges } = useMusicStore.getState();
+        const { completedChallenges } = get();
+        const totalPoints = completedChallenges.reduce((total, challengeId) => {
+          const challenge = challenges.find((c) => c.id === challengeId);
+          return total + (challenge ? challenge.points : 0);
+        }, 0);
+        set({ totalPoints });
       },
     }),
     {

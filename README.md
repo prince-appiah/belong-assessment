@@ -1,125 +1,72 @@
-# Careers at Belong
+# Music Rewards Test App
 
-## Welcome to Belong: Revolutionizing the Fan Economy
+This is a React Native application that rewards users for listening to music.
 
-At Belong, we're not just building an app—we're creating the financial layer of fandom. Imagine a world where your passion for music is rewarded with exclusive perks, seamless financial tools, and direct connections to your favorite artists. That's Belong: a mobile-first platform that merges rewards-driven fan engagement with challenger banking, serving as the ultimate integration and verification layer for the fan economy. Our motto? "Your Love For Music. Rewarded."
+## Setup
 
-We're tackling a fragmented fan economy where artists struggle to identify true supporters, and fans' loyalty goes unrecognized amid bots and scalpers. Artists gain tools to own their fan data, offer direct perks, and keep more revenue without middlemen.
+1.  Navigate to the `react-native/test-app` directory:
+    ```bash
+    cd react-native/test-app
+    ```
+2.  Install the dependencies:
+    ```bash
+    npm install
+    ```
 
-Belong is built on three pillars: Fan Engagement & Rewards , Banking & Financial Services , and an Artist & Partner Platform for direct interactions. Our tech stack is cutting-edge: React Native for frontend, Typescript/Fastify/TypeORM for backend on AWS, with integrations like Synctera for banking and Spotify/Google APIs for data.
+## Running the app
 
-We're a passionate, music-loving team redefining fandom and fintech. If you're excited about empowering artists as CEOs of their brands and turning fans into a loyalty flywheel, Belong is where you belong. Join us in bridging the old world of middlemen to a direct-to-fan future.
+### For iOS
 
-![Belong App Screenshot](https://belong-dev-public2.s3.us-east-1.amazonaws.com/admin/images/14d599a6-1590-42ad-88af-1cd9c1c9b298.jpeg)
+```bash
+npm run ios
+```
 
-## We're Always Looking for Exceptional Talent
+### For Android
 
-At Belong, innovation thrives on diverse, driven individuals who share our vision. We're a mix of Stockholm, and remote team (with a preference for EU/US time zones) that's always open to top talent in engineering, product, design, and beyond. If you have a high sense of ownership, thrive in a fast-paced startup, and want your ideas to directly shape a product impacting millions of music fans, reach out. Even if a role isn't listed, send your resume and a note on why you'd fit to careers[at] getbelong.app—we review every application thoughtfully.
+```bash
+npm run android
+```
 
-## About This Repository
+### For Web
 
-This GitHub repo serves as a hub for our careers-related resources. It includes specific tasks, coding challenges, and take-home assignments designed to give applicants a taste of real work at Belong. These tasks help us evaluate skills in a practical way while showcasing our tech stack. Browse the folders for role-specific instructions, and feel free to fork or contribute if you're applying!
+```bash
+npm run web
+```
 
-## Current Open Positions
+## Architecture
 
-We're growing fast and currently hiring for the following roles. Each position offers impactful work, a dream team environment, and the chance to redefine fandom. All roles are fully remote or at onsite in Stockholm with flexible hours.
+### Core Technologies
 
+The application is built with React Native and Expo, providing a solid foundation for cross-platform development.
 
-### $${\color{green}🚀 \space React \space Native \space Developer \space Developer}$$
+-   **Expo Router:** The app uses Expo Router for file-based routing, which simplifies navigation and deep linking.
+-   **TypeScript:** The entire codebase is written in TypeScript, ensuring type safety and improving code quality.
 
-**[📱 View Technical Assessment →](./react-native/README.md)**
+### State Management
 
-Join our dream team as a React Native Mobile Developer and help build the first Fan-Tech company—creating the financial layer of fandom through our mobile-first Fintech app.
+State management is handled by **Zustand**, a small, fast, and scalable state-management solution.
 
-**About the Role**  
-Belong is transforming the music industry by bridging artists and their true fans through a secure, rewards-driven ecosystem. We eliminate middlemen, empowering artists to own their fan data and build direct relationships using verified fan profiles (via KYC) and integrated financial tools. Fans earn rewards for engagement, gain priority access to exclusive perks like tickets, and connect directly with artists.
+-   **`userStore`:** Manages user-specific data, such as total points and completed challenges. It persists the user's progress using `AsyncStorage`.
+-   **`musicStore`:** Manages the state of the music player, including the current track, playback status, and challenges.
 
-**Responsibilities**  
-- 📱 Develop and maintain high-quality, performant mobile applications using React Native for iOS and Android.  
-- 🤖 Use AI code agents to 10x your performance while maintaining high coding standards.  
-- 🎨 Collaborate with product designers and backend engineers to implement intuitive user flows and pixel-perfect UI.  
-- 🚄 Optimize app performance and security, ensuring smooth and responsive experiences.  
-- ⛓ Integrate APIs and third-party services to deliver seamless fintech and music-driven features.  
+### Audio Playback
 
-**Requirements**  
-- 👉 3+ years of experience in mobile app development with React Native.  
-- 👉 Experience building and deploying apps to the App Store and Google Play.  
-- 👉 Understanding of mobile UX/UI principles.  
-- 👉 Familiarity with testing frameworks (e.g., Jest).  
-- 👉 Ability to thrive in a fast-moving, startup environment.  
-- 👉 High sense of ownership and responsibility; you will be a key team member.  
+Audio playback is powered by **React Native Track Player**, a fully-fledged audio module for React Native.
 
-**Nice-to-Haves**  
-- Experience with fintech or payment-related apps.  
-- Knowledge of native iOS (Swift) or Android (Kotlin) development.  
-- Contributions to open-source projects or a strong portfolio of mobile apps.  
+-   It handles audio playback, background audio, and notifications.
+-   The `useMusicPlayer` hook abstracts the complexity of the track player, providing a simple API for playing, pausing, and resuming tracks.
 
-**What We Offer**  
-- Remote Work: Fully remote with preference for EU/US time zones.  
-- Impactful Work: A rare chance to redefine fandom and fintech.  
-- Dream Team: Join a passionate, music-loving team building something extraordinary.  
-- Key Role: Your work and ideas will directly shape the product and user experience.  
+### UI and Design
 
-To apply, email your resume, GitHub/portfolio, and a brief note on why you're excited about Belong to careers@getbelong.app. Reference the React Native tasks in this repo for your application.
+The UI is built with custom components that have a glassmorphism effect, creating a modern and visually appealing interface.
 
-### $${\color{green}🚀 \space Frontend \space React \space Developer \space Developer}$$
+-   **`expo-blur` and `expo-linear-gradient`:** These libraries are used to create the glassmorphism effect.
+-   **`GlassCard`:** A reusable component that serves as the base for most UI elements.
 
-We're seeking a talented Frontend React Developer to craft intuitive, pixel-perfect user interfaces for our web and mobile-web experiences. You'll focus on building responsive components that bring our fan engagement features to life, ensuring seamless interactions across devices.
+### Limitations and Challenges
 
-**Responsibilities**  
-- Build and maintain high-performance frontend applications using React, with a focus on UI/UX excellence.  
-- Collaborate with designers to translate wireframes into interactive, accessible components.  
-- Integrate with backend APIs and third-party services (e.g., Spotify, Plaid).  
-- Optimize for performance, scalability, and cross-browser compatibility.  
-- Contribute to our design system and ensure code quality through testing (e.g., Jest, React Testing Library).  
-
-**Requirements**  
-- 3+ years of experience with React and modern JavaScript/TypeScript.  
-- Strong understanding of HTML/CSS, state management (e.g., Redux/Context), and component libraries (e.g., Material-UI or similar).  
-- Experience with responsive design and web performance optimization.  
-- Familiarity with version control (Git) and agile workflows.  
-- Ability to work independently in a startup environment with high ownership.  
-
-**Nice-to-Haves**  
-- Experience in fintech, music tech, or consumer apps.  
-- Knowledge of Next.js or server-side rendering.  
-- Open-source contributions or a portfolio showcasing React projects.  
-
-**What We Offer**  
-Same as above—fully remote, impactful role, and a collaborative team. Your contributions will directly enhance how fans interact with Belong's rewards and persona features.
-
-Apply to careers@getbelong.app with your resume, portfolio, and references to frontend tasks in this repo.
-
-### $${\color{green}🚀 \space Backend \space Developer \space (Node.js/TypeScript)}$$
-
-(Note: Assuming "Backend React Developer" refers to our backend stack, which uses TypeScript/Node.js with Fastify—let me know if this needs adjustment!)  
-
-We're looking for a Backend Developer to scale our robust API that powers Belong's core features, from fan data aggregation to secure financial transactions.
-
-**Responsibilities**  
-- Develop and maintain scalable REST APIs using TypeScript, Fastify, and TypeORM on AWS (Kubernetes, Lambda, Postgres).  
-- Integrate with third-party services like Synctera (for banking/KYC), Plaid, and music APIs (Spotify/Google).  
-- Ensure bank-grade security, including encryption, MFA, and DDoS protection via Cloudflare.  
-- Optimize database queries, handle high-traffic loads, and implement microservices.  
-- Collaborate with frontend and product teams to deliver end-to-end features.  
-
-**Requirements**  
-- 3+ years of backend development with Node.js/TypeScript.  
-- Experience with relational databases (e.g., Postgres), ORMs, and cloud infrastructure (AWS preferred).  
-- Strong knowledge of API design, authentication (JWT/OAuth), and testing (e.g., Jest).  
-- Familiarity with containerization (Docker/Kubernetes) and serverless architectures.  
-- High ownership in a fast-paced startup, with a focus on secure, performant code.  
-
-**Nice-to-Haves**  
-- Experience in fintech, compliance (KYC/AML), or high-security apps.  
-- Knowledge of event-driven systems or real-time features (e.g., WebSockets).  
-- Contributions to open-source or a portfolio of backend projects.  
-
-**What We Offer**  
-Fully remote, meaningful impact, and direct influence on Belong's architecture as we grow.
-
-Apply to careers@getbelong.app with your resume, GitHub, and references to backend tasks in this repo.
-
-
-
-We're excited to hear from you—let's build the future of fandom together! 🚀
+-   **Mock Data:** The leaderboard is currently based on mock data. In a real-world application, this would be replaced with data from a backend service.
+-   **Audio Handling:** The app has not been extensively tested for background playback and audio interruptions (e.g., incoming calls).
+-   **Performance:** The app has not been tested for performance on a wide range of devices.
+-   **Testing:** The app does not have any unit or integration tests.
+-   **Error Handling:** While there are some basic error handling mechanisms in place, the app could benefit from a more robust error handling strategy.

@@ -46,6 +46,10 @@ export const useMusicStore = create<MusicStore>()(
               ? { ...challenge, progress: Math.min(progress, 100) }
               : challenge
           ),
+          currentTrack:
+            state.currentTrack?.id === challengeId
+              ? { ...state.currentTrack, progress: Math.min(progress, 100) }
+              : state.currentTrack,
         }));
       },
 
